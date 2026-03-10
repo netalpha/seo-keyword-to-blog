@@ -303,7 +303,8 @@ export default function WorkflowCanvas() {
         if (data.error) throw new Error(data.error);
         updateStep("seoCheck", { status: "completed", seoScore: data.seoScore, analysis: data.analysis, wordCount: data.wordCount });
         addLog(`SEO Analysis completed. Score: ${data.seoScore}/100`, "success");
-        await saveStage("04_seo-check-pass1", data.analysis);
+        const artifactContent = `# SEO Score: ${data.seoScore}/100\n\n${data.analysis}`;
+        await saveStage("04_seo-check-pass1", artifactContent, "md");
         return data.analysis;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Unknown error";
@@ -391,7 +392,8 @@ export default function WorkflowCanvas() {
         if (data.error) throw new Error(data.error);
         updateStep("seoCheckFinalAnalysis", { status: "completed", seoScore: data.seoScore, analysis: data.analysis, wordCount: data.wordCount });
         addLog(`Post-Polish SEO Analysis completed. Score: ${data.seoScore}/100`, "success");
-        await saveStage("06_seo-check-pass2", data.analysis);
+        const artifactContent = `# SEO Score: ${data.seoScore}/100\n\n${data.analysis}`;
+        await saveStage("06_seo-check-pass2", artifactContent, "md");
         return data.analysis;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Unknown error";
