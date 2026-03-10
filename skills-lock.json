@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "skills": {
+    "app-shopify-admin-graphql": {
+      "source": "niccos-shopify-workspace/shopify-cursor-skills",
+      "sourceType": "github",
+      "computedHash": "01869f680900f6a3ca3872de4344da585063f93a64bc3ed844e1b51b9938b0b9"
+    },
+    "polish": {
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "computedHash": "72c2426ac9540884eb5032bb438324bb344d0e2dd2b80f300a9fb49fe38d624e"
+    },
+    "reddapi": {
+      "source": "lignertys/reddit-research-skill",
+      "sourceType": "github",
+      "computedHash": "ac08fad98075f93778443882830fc87e9cccbc0560cdf7af9caff5f611634fbd"
+    },
+    "seo-audit": {
+      "source": "seo-skills/seo-audit-skill",
+      "sourceType": "github",
+      "computedHash": "5a536bf498719e1b8b80bfe43f2dccef4b08e6b81a08b8ae3f69f962b789e468"
+    }
+  }
+}
