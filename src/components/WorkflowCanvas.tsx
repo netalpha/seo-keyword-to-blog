@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import StepCard, { StepStatus, TechTag } from "@/components/StepCard";
 import ContentPreview from "@/components/ContentPreview";
 import { LogConsole, LogEntry } from "@/components/LogConsole";
@@ -170,11 +170,44 @@ export default function WorkflowCanvas() {
   const [selectedModel, setSelectedModel] = useState("kimi-for-coding");
   const [logs, setLogs] = useState<LogEntry[]>([]);
 
+  const activeJobIdRef = useRef<string>("");
+
   const addLog = useCallback((message: string, type: LogEntry["type"]) => {
     const time = new Date().toLocaleTimeString([], { hour12: false });
     const id = Date.now().toString() + Math.random().toString();
     setLogs((prev) => [...prev, { id, time, message, type }]);
   }, []);
+
+  const saveStage = useCallback(
+    async (stageName: string, content: string | any[] | object, ext: string = "md") => {
+      if (!activeJobIdRef.current) {
+        const title = state.keyword ? state.keyword.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase() : "job";
+        activeJobIdRef.current = `${title}-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+      }
+      
+      const contentStr = typeof content === "string" ? content : JSON.stringify(content, null, 2);
+      try {
+        await fetch("/api/save-stage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jobId: activeJobIdRef.current,
+            stageName,
+            content: contentStr,
+            extension: ext,
+            settings: { 
+              keyword: state.keyword, 
+              model: selectedModel, 
+              skills: state.skills 
+            }
+          })
+        });
+      } catch (err) {
+        console.error("Failed to save stage", err);
+      }
+    },
+    [state.keyword, selectedModel, state.skills]
+  );
 
   const updateStep = useCallback(
     (
@@ -214,6 +247,7 @@ export default function WorkflowCanvas() {
       if (data.error) throw new Error(data.error);
       updateStep("redditSearch", { status: "completed", questions: data.questions });
       addLog(`Found ${data.questions.length} questions from Reddit.`, "success");
+      await saveStage("01_reddit-search", data.questions, "json");
       return data.questions;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Unknown error";
@@ -240,6 +274,7 @@ export default function WorkflowCanvas() {
         if (data.error) throw new Error(data.error);
         updateStep("blogGenerate", { status: "completed", content: data.content, wordCount: data.wordCount });
         addLog(`Blog Generated. Word count: ${data.wordCount}`, "success");
+        await saveStage("02_generate-blog", data.content);
         return data.content;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Unknown error";
@@ -268,6 +303,7 @@ export default function WorkflowCanvas() {
         if (data.error) throw new Error(data.error);
         updateStep("seoCheck", { status: "completed", seoScore: data.seoScore, analysis: data.analysis, wordCount: data.wordCount });
         addLog(`SEO Analysis completed. Score: ${data.seoScore}/100`, "success");
+        await saveStage("04_seo-check-pass1", data.analysis);
         return data.analysis;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Unknown error";
@@ -296,6 +332,7 @@ export default function WorkflowCanvas() {
         if (data.error) throw new Error(data.error);
         updateStep("dehumanize", { status: "completed", content: data.content, wordCount: data.wordCount });
         addLog(`Humanize Rewriter completed successfully.`, "success");
+        await saveStage("03_dehumanize", data.content);
         return data.content;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Unknown error";
@@ -325,6 +362,7 @@ export default function WorkflowCanvas() {
         if (data.error) throw new Error(data.error);
         updateStep("seoCheckFinal", { status: "completed", content: data.content, wordCount: data.wordCount });
         addLog(`Surgical SEO Polish completed successfully.`, "success");
+        await saveStage("05_seo-polish", data.content);
         return data.content;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Unknown error";
@@ -353,6 +391,7 @@ export default function WorkflowCanvas() {
         if (data.error) throw new Error(data.error);
         updateStep("seoCheckFinalAnalysis", { status: "completed", seoScore: data.seoScore, analysis: data.analysis, wordCount: data.wordCount });
         addLog(`Post-Polish SEO Analysis completed. Score: ${data.seoScore}/100`, "success");
+        await saveStage("06_seo-check-pass2", data.analysis);
         return data.analysis;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Unknown error";
@@ -385,6 +424,7 @@ export default function WorkflowCanvas() {
       if (data.error) throw new Error(data.error);
       updateStep("publishShopify", { status: "completed", articleId: data.articleId, handle: data.handle, message: data.message });
       addLog(`Publish successful! Article ID: ${data.articleId}`, "success");
+      await saveStage("07_publish", { articleId: data.articleId, handle: data.handle, message: data.message }, "json");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Unknown error";
       updateStep("publishShopify", { status: "error", error: msg });
@@ -397,6 +437,8 @@ export default function WorkflowCanvas() {
     if (!state.keyword.trim()) return;
     setIsAutoRunning(true);
     setLogs([]); // Clear logs on new unified run
+    const title = state.keyword.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase();
+    activeJobIdRef.current = `${title}-${new Date().toISOString().replace(/[:.]/g, "-")}`;
     addLog(`🚀 Full Pipeline Triggered for "${state.keyword}"`, "info");
 
     const questions = await runRedditSearch();
@@ -583,7 +625,7 @@ export default function WorkflowCanvas() {
             onSkillChange={(val) => updateSkill("dehumanize", val)}
             preview={
               steps.dehumanize.content ? (
-                <ContentPreview content={steps.dehumanize.content} maxHeight={300} />
+                <ContentPreview content={steps.dehumanize.content} maxHeight={300} showCopyButtons />
               ) : undefined
             }
           />
@@ -644,7 +686,7 @@ export default function WorkflowCanvas() {
             onSkillChange={(val) => updateSkill("seoCheckFinal", val)}
             preview={
               steps.seoCheckFinal.content ? (
-                <ContentPreview content={steps.seoCheckFinal.content} maxHeight={300} />
+                <ContentPreview content={steps.seoCheckFinal.content} maxHeight={300} showCopyButtons />
               ) : undefined
             }
           />
