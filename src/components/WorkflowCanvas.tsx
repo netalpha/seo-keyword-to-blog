@@ -484,7 +484,7 @@ export default function WorkflowCanvas() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-400 via-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                Reddit → Blog Workflow
+                SEO Keyword → Blog
               </h1>
               <p className="text-sm text-[var(--text-secondary)] mt-1">
                 Automated content pipeline &middot; {completedCount}/7 steps completed

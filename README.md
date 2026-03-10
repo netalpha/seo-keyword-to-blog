@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SEO Keyword → Blog
+
+An advanced 7-step automated content pipeline that transforms any target keyword into a high-quality, humanized, and SEO-polished blog post.
+
+## Features
+- **Reddit Research**: Fetches real human questions via Reddit API.
+- **AI Content Generation**: Generates comprehensive drafts (2000+ words).
+- **De-Humanizer**: Rewrites AI drafts into an engaging, conversational human tone.
+- **SEO Surgical Polish**: Performs non-destructive edits to inject keywords without ruining tone.
+- **Deterministic SEO Grading**: Mathematical scoring (Base 50 + points for H1, H2, Meta, and Density).
+- **Stage Persistance**: Automatically saves results for each stage in `output/jobs/` folders for navigation.
+- **Copy Tools**: Support for "Copy Markdown" and "Copy HTML" directly from the UI.
 
 ## Getting Started
 
-First, run the development server:
+1. **Configure Environment**: 
+   - Copy `.env.example` to `.env.local`.
+   - Add your `GEMINI_API_KEY`, `KIMI_API_KEY`, and `SHOPIFY` credentials.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+2. **Install Dependencies**:
+   ```bash
+   npm install
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. **Run Dev Server**:
+   ```bash
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Develop & Publish**:
+   Enter your keyword, select your model (Kimi/Gemini), and click **Run All**. Check the `output/jobs/` folder for artifacts.
