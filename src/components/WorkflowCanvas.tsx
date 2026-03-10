@@ -133,8 +133,8 @@ const NODE_DEFS = [
   { key: "publishShopify" as const, icon: "🛍️", label: "Publish", sublabel: "Shopify" },
 ];
 
-// Node canvas positions (x, y) — laid out like n8n with a turn
-const NODE_POSITIONS: Record<string, { x: number; y: number }> = {
+// Initial node canvas positions (x, y) — laid out like n8n with a turn
+const INITIAL_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
   redditSearch:          { x: 80,  y: 120 },
   blogGenerate:          { x: 240, y: 120 },
   dehumanize:            { x: 400, y: 120 },
@@ -154,24 +154,28 @@ const CONNECTIONS = [
   { from: "seoCheckFinalAnalysis", to: "publishShopify" },
 ];
 
-function getNodeCenter(key: string) {
-  const pos = NODE_POSITIONS[key];
+function getNodeCenter(pos: { x: number; y: number }) {
   return { cx: pos.x + 50, cy: pos.y + 50 };
 }
 
-function makePath(fromKey: string, toKey: string) {
-  const from = getNodeCenter(fromKey);
-  const to = getNodeCenter(toKey);
+function makePath(fromPos: { x: number; y: number }, toPos: { x: number; y: number }) {
+  const from = getNodeCenter(fromPos);
+  const to = getNodeCenter(toPos);
   const dx = to.cx - from.cx;
   const dy = to.cy - from.cy;
 
-  // Straight horizontal
   if (Math.abs(dy) < 20) {
     return `M${from.cx},${from.cy} L${to.cx},${to.cy}`;
   }
-  // Vertical or diagonal — use a smooth curve
   const mx = from.cx + dx / 2;
   return `M${from.cx},${from.cy} C${mx},${from.cy} ${mx},${to.cy} ${to.cx},${to.cy}`;
+}
+
+function getSkillLabel(skillId: string): string {
+  // Extract a short display name from the skill ID
+  const parts = skillId.split("/");
+  const name = parts[parts.length - 1];
+  return name.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 }
 
 type StepKey = keyof WorkflowState["steps"];
@@ -182,6 +186,7 @@ export default function WorkflowCanvas() {
   const [selectedModel, setSelectedModel] = useState("kimi-for-coding");
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [selectedNode, setSelectedNode] = useState<StepKey | null>(null);
+  const [nodePositions, setNodePositions] = useState<Record<string, { x: number; y: number }>>({ ...INITIAL_NODE_POSITIONS });
   const activeJobIdRef = useRef<string>("");
 
   const addLog = useCallback((message: string, type: LogEntry["type"]) => {
@@ -695,7 +700,7 @@ export default function WorkflowCanvas() {
             {CONNECTIONS.map((conn) => (
               <path
                 key={`${conn.from}-${conn.to}`}
-                d={makePath(conn.from, conn.to)}
+                d={makePath(nodePositions[conn.from], nodePositions[conn.to])}
                 className={`connection-line ${getConnectionStatus(conn.from, conn.to)}`}
               />
             ))}
@@ -709,13 +714,12 @@ export default function WorkflowCanvas() {
                 icon={node.icon}
                 label={node.label}
                 sublabel={node.sublabel}
+                skillLabel={getSkillLabel(state.skills[node.key as keyof WorkflowState["skills"]])}
                 status={steps[node.key].status}
                 isSelected={selectedNode === node.key}
-                onClick={() => setSelectedNode(node.key)}
-                style={{
-                  left: NODE_POSITIONS[node.key].x,
-                  top: NODE_POSITIONS[node.key].y,
-                }}
+                onClick={() => setSelectedNode(selectedNode === node.key ? null : node.key)}
+                position={nodePositions[node.key]}
+                onDragEnd={(x, y) => setNodePositions(prev => ({ ...prev, [node.key]: { x, y } }))}
               />
             ))}
           </div>
